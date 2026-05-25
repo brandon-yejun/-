@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>讀書日誌 · Reading Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Nanum+Myeongjo:wght@400;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f4ede0;
+    --paper-deep: #ebe1cf;
+    --ink: #1a1410;
+    --ink-soft: #4a3f33;
+    --ink-faint: #8a7a64;
+    --accent: #8b2a1f;
+    --accent-deep: #5c1a12;
+    --gold: #a88340;
+    --line: rgba(26, 20, 16, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Nanum Myeongjo', 'Cormorant Garamond', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(168, 131, 64, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(139, 42, 31, 0.05) 0%, transparent 40%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0 0.06 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 60px 48px 120px;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+    gap: 32px;
+    padding-bottom: 32px;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 8px;
+    position: relative;
+  }
+
+  header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -8px;
+    height: 1px;
+    background: var(--ink);
+  }
+
+  .masthead-left {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    line-height: 1.8;
+  }
+
+  .masthead-left .date {
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .masthead-center {
+    text-align: center;
+  }
+
+  .masthead-center .kanji {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 14px;
+    letter-spacing: 0.8em;
+    color: var(--ink-faint);
+    margin-bottom: 8px;
+    padding-left: 0.8em;
+  }
+
+  .masthead-center h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-style: italic;
+    font-size: 72px;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .masthead-center .sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-top: 12px;
+  }
+
+  .masthead-right {
+    text-align: right;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    line-height: 1.8;
+  }
+
+  /* ===== STATS BAR ===== */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    padding: 32px 0;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 56px;
+  }
+
+  .stat {
+    text-align: center;
+    padding: 0 24px;
+    border-right: 1px solid var(--line);
+    position: relative;
+  }
+  .stat:last-child { border-right: none; }
+
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 56px;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-top: 12px;
+  }
+
+  /* ===== TOOLBAR ===== */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 40px;
+  }
+
+  .toolbar-left {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filter-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    padding: 10px 18px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .filter-btn:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .filter-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  .toolbar-right {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .search-box {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 14px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--ink-soft);
+    padding: 8px 4px;
+    color: var(--ink);
+    width: 200px;
+    outline: none;
+    transition: border-color 0.3s ease;
+  }
+
+  .search-box:focus { border-color: var(--accent); }
+  .search-box::placeholder { color: var(--ink-faint); font-style: italic; }
+
+  .add-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    background: var(--accent);
+    color: var(--paper);
+    border: none;
+    padding: 12px 24px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .add-btn:hover {
+    background: var(--accent-deep);
+    transform: translateY(-1px);
+  }
+
+  .add-btn .plus {
+    font-size: 16px;
+    line-height: 0;
+  }
+
+  /* ===== BOOK GRID ===== */
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 32px;
+    font-weight: 400;
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+
+  .section-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 32px;
+  }
+
+  .books-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+
+  .book-card {
+    background: var(--paper);
+    padding: 28px;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    position: relative;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .book-card:hover {
+    background: var(--paper-deep);
+    transform: translateY(-2px);
+  }
+
+  .book-card .status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .book-card .status .badge {
+    color: var(--accent);
+  }
+  .book-card .status .badge.done { color: var(--gold); }
+  .book-card .status .badge.paused { color: var(--ink-faint); }
+
+  .book-card .title {
+    font-family: 'Nanum Myeongjo', serif;
+    font-weight: 800;
+    font-size: 22px;
+    line-height: 1.3;
+    margin-bottom: 8px;
+    color: var(--ink);
+    /* clamp to 3 lines */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .book-card .author {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+  }
+
+  .book-card .progress-section {
+    margin-top: auto;
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+  }
+
+  .progress-bar {
+    height: 2px;
+    background: var(--line);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform-origin: left;
+    transition: transform 0.6s ease;
+  }
+
+  .book-card .rating {
+    display: flex;
+    gap: 2px;
+    margin-top: 12px;
+    color: var(--gold);
+    font-size: 14px;
+    letter-spacing: 2px;
+  }
+
+  .empty-state {
+    grid-column: 1 / -1;
+    background: var(--paper);
+    padding: 80px 40px;
+    text-align: center;
+  }
+
+  .empty-state .emoji {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.4;
+  }
+
+  .empty-state h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 28px;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+  }
+
+  .empty-state p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(26, 20, 16, 0.6);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    z-index: 100;
+    overflow-y: auto;
+    padding: 40px 20px;
+  }
+
+  .modal-overlay.active {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--paper);
+    width: 100%;
+    max-width: 720px;
+    padding: 56px;
+    position: relative;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.3);
+    border-top: 4px solid var(--accent);
+    margin: auto;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    background: transparent;
+    border: none;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.3s ease;
+  }
+
+  .modal-close:hover { color: var(--accent); }
+
+  .modal-header {
+    margin-bottom: 32px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .modal-header .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 8px;
+  }
+
+  .modal-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 42px;
+    font-weight: 400;
+    color: var(--ink);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .form-group.full { grid-column: 1 / -1; }
+
+  .form-group label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 15px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--ink-soft);
+    padding: 10px 0;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.3s ease;
+    width: 100%;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+    border: 1px solid var(--ink-soft);
+    padding: 12px;
+    line-height: 1.6;
+  }
+
+  .form-group textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .rating-input {
+    display: flex;
+    gap: 6px;
+    padding: 8px 0;
+  }
+
+  .rating-input .star {
+    font-size: 28px;
+    color: var(--line);
+    cursor: pointer;
+    transition: color 0.2s ease;
+    line-height: 1;
+  }
+
+  .rating-input .star.filled,
+  .rating-input .star:hover,
+  .rating-input .star:hover ~ .star {
+    color: var(--gold);
+  }
+
+  .rating-input:hover .star { color: var(--gold); }
+  .rating-input:hover .star:hover ~ .star { color: var(--line); }
+
+  .modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+
+  .btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 14px 28px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--paper);
+  }
+  .btn-primary:hover { background: var(--accent-deep); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink-soft);
+    border: 1px solid var(--ink-soft);
+  }
+  .btn-secondary:hover {
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    margin-right: auto;
+  }
+  .btn-danger:hover {
+    background: var(--accent);
+    color: var(--paper);
+  }
+
+  /* ===== DETAIL VIEW ===== */
+  .detail-meta {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+
+  .detail-meta .item {
+    border-left: 2px solid var(--accent);
+    padding-left: 16px;
+  }
+
+  .detail-meta .item .lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 4px;
+  }
+
+  .detail-meta .item .val {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 16px;
+    color: var(--ink);
+  }
+
+  .detail-progress {
+    background: var(--paper-deep);
+    padding: 24px;
+    margin-bottom: 32px;
+  }
+
+  .detail-progress .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+  }
+
+  .detail-progress .pct {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 36px;
+    color: var(--accent);
+  }
+
+  .detail-progress .pages {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--ink-soft);
+  }
+
+  .detail-progress .bar {
+    height: 3px;
+    background: var(--paper);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .detail-progress .fill {
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform-origin: left;
+  }
+
+  .detail-section {
+    margin-bottom: 28px;
+  }
+
+  .detail-section h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 12px;
+  }
+
+  .detail-section .content {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--ink-soft);
+    white-space: pre-wrap;
+  }
+
+  .detail-section .content.empty {
+    font-style: italic;
+    color: var(--ink-faint);
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .book-card { animation: fadeUp 0.5s ease backwards; }
+  .book-card:nth-child(1) { animation-delay: 0.05s; }
+  .book-card:nth-child(2) { animation-delay: 0.10s; }
+  .book-card:nth-child(3) { animation-delay: 0.15s; }
+  .book-card:nth-child(4) { animation-delay: 0.20s; }
+  .book-card:nth-child(5) { animation-delay: 0.25s; }
+  .book-card:nth-child(6) { animation-delay: 0.30s; }
+  .book-card:nth-child(n+7) { animation-delay: 0.35s; }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .modal-overlay.active .modal {
+    animation: modalIn 0.4s ease;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    .container { padding: 32px 20px 80px; }
+    header {
+      grid-template-columns: 1fr;
+      text-align: center;
+    }
+    .masthead-left, .masthead-right { display: none; }
+    .masthead-center h1 { font-size: 48px; }
+    .stats-bar { grid-template-columns: repeat(2, 1fr); gap: 24px 0; }
+    .stat:nth-child(2) { border-right: none; }
+    .stat-num { font-size: 40px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .modal { padding: 32px 24px; }
+    .modal-header h2 { font-size: 32px; }
+    .toolbar { flex-direction: column; align-items: stretch; }
+    .toolbar-right { flex-direction: column; gap: 12px; }
+    .search-box { width: 100%; }
+    .add-btn { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="masthead-left">
+      <span class="date" id="todayDate">—</span>
+      <span>Vol. I · No. 001</span>
+    </div>
+    <div class="masthead-center">
+      <div class="kanji">讀 書 日 誌</div>
+      <h1>Reading Journal</h1>
+      <div class="sub">A Private Record of Pages Turned</div>
+    </div>
+    <div class="masthead-right">
+      <span class="date">A library of one</span>
+      <span>Bound by curiosity</span>
+    </div>
+  </header>
+
+  <!-- STATS -->
+  <section class="stats-bar">
+    <div class="stat">
+      <div class="stat-num" id="statTotal">0</div>
+      <div class="stat-label">Total Books</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="statReading">0</div>
+      <div class="stat-label">Now Reading</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="statDone">0</div>
+      <div class="stat-label">Completed</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="statPages">0</div>
+      <div class="stat-label">Pages Read</div>
+    </div>
+  </section>
+
+  <!-- SECTION TITLE -->
+  <div>
+    <div class="section-title">The Shelf</div>
+    <div class="section-sub">— Curated · Annotated · Remembered —</div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="toolbar-left" id="filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="reading">Reading</button>
+      <button class="filter-btn" data-filter="completed">Completed</button>
+      <button class="filter-btn" data-filter="paused">Paused</button>
+      <button class="filter-btn" data-filter="wishlist">Wishlist</button>
+    </div>
+    <div class="toolbar-right">
+      <input type="text" class="search-box" id="searchBox" placeholder="search title or author…">
+      <button class="add-btn" id="addBtn">
+        <span class="plus">+</span> New Entry
+      </button>
+    </div>
+  </div>
+
+  <!-- BOOKS GRID -->
+  <div class="books-grid" id="booksGrid"></div>
+
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <button class="modal-close" id="closeEdit">✕</button>
+    <div class="modal-header">
+      <div class="eyebrow" id="modalEyebrow">— New Entry —</div>
+      <h2 id="modalTitle">A new chapter</h2>
+    </div>
+
+    <form id="bookForm">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Title · 제목</label>
+          <input type="text" id="fTitle" required>
+        </div>
+        <div class="form-group">
+          <label>Author · 저자</label>
+          <input type="text" id="fAuthor" required>
+        </div>
+        <div class="form-group">
+          <label>Translator · 역자</label>
+          <input type="text" id="fTranslator">
+        </div>
+        <div class="form-group">
+          <label>Publisher · 출판사</label>
+          <input type="text" id="fPublisher">
+        </div>
+        <div class="form-group">
+          <label>Year · 출간년도</label>
+          <input type="number" id="fYear" min="0" max="2100">
+        </div>
+        <div class="form-group">
+          <label>Genre · 장르</label>
+          <select id="fGenre">
+            <option value="">선택…</option>
+            <option value="소설">소설</option>
+            <option value="시">시</option>
+            <option value="에세이">에세이</option>
+            <option value="인문">인문</option>
+            <option value="철학">철학</option>
+            <option value="역사">역사</option>
+            <option value="사회과학">사회과학</option>
+            <option value="자연과학">자연과학</option>
+            <option value="자기계발">자기계발</option>
+            <option value="경제경영">경제경영</option>
+            <option value="예술">예술</option>
+            <option value="기타">기타</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status · 상태</label>
+          <select id="fStatus">
+            <option value="reading">Reading · 독서 중</option>
+            <option value="completed">Completed · 완독</option>
+            <option value="paused">Paused · 잠시 중단</option>
+            <option value="wishlist">Wishlist · 읽고 싶은 책</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Total Pages · 전체 페이지</label>
+          <input type="number" id="fTotalPages" min="0">
+        </div>
+        <div class="form-group">
+          <label>Pages Read · 읽은 페이지</label>
+          <input type="number" id="fCurrentPage" min="0">
+        </div>
+        <div class="form-group">
+          <label>Started · 시작일</label>
+          <input type="date" id="fStart">
+        </div>
+        <div class="form-group">
+          <label>Finished · 완독일</label>
+          <input type="date" id="fEnd">
+        </div>
+        <div class="form-group full">
+          <label>Rating · 평점</label>
+          <div class="rating-input" id="ratingInput">
+            <span class="star" data-val="1">★</span>
+            <span class="star" data-val="2">★</span>
+            <span class="star" data-val="3">★</span>
+            <span class="star" data-val="4">★</span>
+            <span class="star" data-val="5">★</span>
+          </div>
+          <input type="hidden" id="fRating" value="0">
+        </div>
+        <div class="form-group full">
+          <label>Favorite Quotes · 인상 깊은 구절</label>
+          <textarea id="fQuotes" placeholder="기억하고 싶은 문장을 남겨두세요…"></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Notes & Reflections · 감상 및 메모</label>
+          <textarea id="fNotes" placeholder="이 책에 대해 어떻게 느꼈나요?"></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Tags · 태그 (쉼표로 구분)</label>
+          <input type="text" id="fTags" placeholder="예: 추천, 다시읽기, 선물">
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-danger" id="deleteBtn" style="display:none;">Delete</button>
+        <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Entry</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <button class="modal-close" id="closeDetail">✕</button>
+    <div class="modal-header">
+      <div class="eyebrow" id="dEyebrow">— Reading —</div>
+      <h2 id="dTitle">Title</h2>
+      <div style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 18px; color: var(--ink-soft); margin-top: 8px;" id="dAuthor">by Author</div>
+    </div>
+
+    <div class="detail-meta" id="dMeta"></div>
+
+    <div class="detail-progress" id="dProgressBox">
+      <div class="top">
+        <div class="pct" id="dPct">0%</div>
+        <div class="pages" id="dPages">0 / 0 pages</div>
+      </div>
+      <div class="bar"><div class="fill" id="dFill" style="transform: scaleX(0);"></div></div>
+    </div>
+
+    <div class="detail-section">
+      <h4>Rating</h4>
+      <div class="content" id="dRating">—</div>
+    </div>
+
+    <div class="detail-section">
+      <h4>Favorite Quotes</h4>
+      <div class="content" id="dQuotes">—</div>
+    </div>
+
+    <div class="detail-section">
+      <h4>Notes & Reflections</h4>
+      <div class="content" id="dNotes">—</div>
+    </div>
+
+    <div class="detail-section">
+      <h4>Tags</h4>
+      <div class="content" id="dTags">—</div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" id="dCloseBtn">Close</button>
+      <button type="button" class="btn btn-primary" id="dEditBtn">Edit Entry</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===== STATE =====
+  const STORAGE_KEY = 'reading_journal_v1';
+  let books = [];
+  let currentFilter = 'all';
+  let currentSearch = '';
+  let editingId = null;
+  let viewingId = null;
+
+  // ===== STORAGE =====
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      books = raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      books = [];
+    }
+  }
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+  }
+
+  // ===== HELPERS =====
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+  function escapeHtml(s) {
+    if (!s) return '';
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function formatDate(d) {
+    if (!d) return '';
+    const dt = new Date(d);
+    if (isNaN(dt)) return '';
+    return dt.toLocaleDateString('ko-KR', { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+  function statusLabel(s) {
+    return ({
+      reading: 'Reading',
+      completed: 'Completed',
+      paused: 'Paused',
+      wishlist: 'Wishlist'
+    })[s] || s;
+  }
+  function statusClass(s) {
+    return ({
+      reading: '',
+      completed: 'done',
+      paused: 'paused',
+      wishlist: 'paused'
+    })[s] || '';
+  }
+
+  // ===== TODAY DATE =====
+  function setTodayDate() {
+    const d = new Date();
+    const opts = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+    document.getElementById('todayDate').textContent = d.toLocaleDateString('en-US', opts);
+  }
+
+  // ===== STATS =====
+  function renderStats() {
+    document.getElementById('statTotal').textContent = books.length;
+    document.getElementById('statReading').textContent = books.filter(b => b.status === 'reading').length;
+    document.getElementById('statDone').textContent = books.filter(b => b.status === 'completed').length;
+    const totalPages = books.reduce((sum, b) => {
+      if (b.status === 'completed') return sum + (Number(b.totalPages) || Number(b.currentPage) || 0);
+      return sum + (Number(b.currentPage) || 0);
+    }, 0);
+    document.getElementById('statPages').textContent = totalPages.toLocaleString();
+  }
+
+  // ===== RENDER GRID =====
+  function renderGrid() {
+    const grid = document.getElementById('booksGrid');
+    let filtered = books;
+    if (currentFilter !== 'all') {
+      filtered = filtered.filter(b => b.status === currentFilter);
+    }
+    if (currentSearch) {
+      const q = currentSearch.toLowerCase();
+      filtered = filtered.filter(b =>
+        (b.title || '').toLowerCase().includes(q) ||
+        (b.author || '').toLowerCase().includes(q) ||
+        (b.tags || '').toLowerCase().includes(q)
+      );
+    }
+    // Sort: reading first, then by updated/created desc
+    filtered.sort((a, b) => {
+      const order = { reading: 0, paused: 1, completed: 2, wishlist: 3 };
+      if (order[a.status] !== order[b.status]) return order[a.status] - order[b.status];
+      return (b.updated || 0) - (a.updated || 0);
+    });
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state">
+          <div class="emoji">📖</div>
+          <h3>${books.length === 0 ? 'Your shelf awaits' : 'No matches found'}</h3>
+          <p>${books.length === 0 ? '— Click "New Entry" to begin —' : '— Try a different filter or search —'}</p>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(b => {
+      const total = Number(b.totalPages) || 0;
+      const current = Number(b.currentPage) || 0;
+      const pct = total > 0 ? Math.min(100, Math.round((current / total) * 100)) : 0;
+      const stars = Number(b.rating) || 0;
+      const starHtml = stars > 0 ? '★'.repeat(stars) + '<span style="color: var(--line)">' + '★'.repeat(5 - stars) + '</span>' : '';
+      return `
+        <article class="book-card" data-id="${b.id}">
+          <div class="status">
+            <span class="badge ${statusClass(b.status)}">${statusLabel(b.status)}</span>
+            <span>${b.genre || '—'}</span>
+          </div>
+          <div class="title">${escapeHtml(b.title)}</div>
+          <div class="author">— ${escapeHtml(b.author || 'unknown')}</div>
+          ${stars > 0 ? `<div class="rating">${starHtml}</div>` : ''}
+          <div class="progress-section">
+            <div class="progress-info">
+              <span>${current.toLocaleString()} ${total > 0 ? '/ ' + total.toLocaleString() : ''} pp.</span>
+              <span>${pct}%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="transform: scaleX(${pct/100})"></div>
+            </div>
+          </div>
+        </article>`;
+    }).join('');
+
+    document.querySelectorAll('.book-card').forEach(card => {
+      card.addEventListener('click', () => openDetail(card.dataset.id));
+    });
+  }
+
+  // ===== MODAL: EDIT =====
+  function openEdit(id) {
+    editingId = id;
+    const modal = document.getElementById('editModal');
+    const eyebrow = document.getElementById('modalEyebrow');
+    const title = document.getElementById('modalTitle');
+    const deleteBtn = document.getElementById('deleteBtn');
+
+    if (id) {
+      const b = books.find(x => x.id === id);
+      if (!b) return;
+      eyebrow.textContent = '— Edit Entry —';
+      title.textContent = b.title || 'Untitled';
+      document.getElementById('fTitle').value = b.title || '';
+      document.getElementById('fAuthor').value = b.author || '';
+      document.getElementById('fTranslator').value = b.translator || '';
+      document.getElementById('fPublisher').value = b.publisher || '';
+      document.getElementById('fYear').value = b.year || '';
+      document.getElementById('fGenre').value = b.genre || '';
+      document.getElementById('fStatus').value = b.status || 'reading';
+      document.getElementById('fTotalPages').value = b.totalPages || '';
+      document.getElementById('fCurrentPage').value = b.currentPage || '';
+      document.getElementById('fStart').value = b.startDate || '';
+      document.getElementById('fEnd').value = b.endDate || '';
+      document.getElementById('fRating').value = b.rating || 0;
+      document.getElementById('fQuotes').value = b.quotes || '';
+      document.getElementById('fNotes').value = b.notes || '';
+      document.getElementById('fTags').value = b.tags || '';
+      setStars(b.rating || 0);
+      deleteBtn.style.display = '';
+    } else {
+      eyebrow.textContent = '— New Entry —';
+      title.textContent = 'A new chapter';
+      document.getElementById('bookForm').reset();
+      document.getElementById('fRating').value = 0;
+      document.getElementById('fStatus').value = 'reading';
+      setStars(0);
+      deleteBtn.style.display = 'none';
+    }
+
+    modal.classList.add('active');
+    setTimeout(() => document.getElementById('fTitle').focus(), 100);
+  }
+
+  function closeEdit() {
+    document.getElementById('editModal').classList.remove('active');
+    editingId = null;
+  }
+
+  function saveBook(e) {
+    e.preventDefault();
+    const data = {
+      title: document.getElementById('fTitle').value.trim(),
+      author: document.getElementById('fAuthor').value.trim(),
+      translator: document.getElementById('fTranslator').value.trim(),
+      publisher: document.getElementById('fPublisher').value.trim(),
+      year: document.getElementById('fYear').value,
+      genre: document.getElementById('fGenre').value,
+      status: document.getElementById('fStatus').value,
+      totalPages: document.getElementById('fTotalPages').value,
+      currentPage: document.getElementById('fCurrentPage').value,
+      startDate: document.getElementById('fStart').value,
+      endDate: document.getElementById('fEnd').value,
+      rating: Number(document.getElementById('fRating').value) || 0,
+      quotes: document.getElementById('fQuotes').value.trim(),
+      notes: document.getElementById('fNotes').value.trim(),
+      tags: document.getElementById('fTags').value.trim(),
+      updated: Date.now()
+    };
+
+    // auto-complete progress if completed
+    if (data.status === 'completed' && data.totalPages && (!data.currentPage || Number(data.currentPage) < Number(data.totalPages))) {
+      data.currentPage = data.totalPages;
+    }
+
+    if (editingId) {
+      const idx = books.findIndex(b => b.id === editingId);
+      if (idx >= 0) books[idx] = { ...books[idx], ...data };
+    } else {
+      books.push({ id: uid(), created: Date.now(), ...data });
+    }
+    save();
+    closeEdit();
+    renderStats();
+    renderGrid();
+  }
+
+  function deleteBook() {
+    if (!editingId) return;
+    if (!confirm('정말 이 책 기록을 삭제하시겠습니까?')) return;
+    books = books.filter(b => b.id !== editingId);
+    save();
+    closeEdit();
+    renderStats();
+    renderGrid();
+  }
+
+  // ===== STARS =====
+  function setStars(val) {
+    document.querySelectorAll('#ratingInput .star').forEach(s => {
+      s.classList.toggle('filled', Number(s.dataset.val) <= val);
+    });
+    document.getElementById('fRating').value = val;
+  }
+
+  document.querySelectorAll('#ratingInput .star').forEach(star => {
+    star.addEventListener('click', () => {
+      const v = Number(star.dataset.val);
+      const current = Number(document.getElementById('fRating').value);
+      setStars(v === current ? 0 : v);
+    });
+  });
+
+  // ===== MODAL: DETAIL =====
+  function openDetail(id) {
+    const b = books.find(x => x.id === id);
+    if (!b) return;
+    viewingId = id;
+
+    document.getElementById('dEyebrow').textContent = `— ${statusLabel(b.status)} —`;
+    document.getElementById('dTitle').textContent = b.title || 'Untitled';
+    document.getElementById('dAuthor').textContent = `by ${b.author || 'unknown'}${b.translator ? ' · 옮긴이 ' + b.translator : ''}`;
+
+    const meta = [];
+    if (b.publisher) meta.push({ lbl: 'Publisher', val: b.publisher });
+    if (b.year) meta.push({ lbl: 'Year', val: b.year });
+    if (b.genre) meta.push({ lbl: 'Genre', val: b.genre });
+    if (b.startDate) meta.push({ lbl: 'Started', val: formatDate(b.startDate) });
+    if (b.endDate) meta.push({ lbl: 'Finished', val: formatDate(b.endDate) });
+    document.getElementById('dMeta').innerHTML = meta.map(m =>
+      `<div class="item"><div class="lbl">${m.lbl}</div><div class="val">${escapeHtml(m.val)}</div></div>`
+    ).join('') || '<div style="color: var(--ink-faint); font-style: italic; grid-column: 1/-1;">— No metadata —</div>';
+
+    const total = Number(b.totalPages) || 0;
+    const current = Number(b.currentPage) || 0;
+    const pct = total > 0 ? Math.min(100, Math.round((current / total) * 100)) : 0;
+    document.getElementById('dPct').textContent = pct + '%';
+    document.getElementById('dPages').textContent = `${current.toLocaleString()} / ${total.toLocaleString()} pages`;
+    document.getElementById('dFill').style.transform = `scaleX(${pct/100})`;
+
+    const rt = Number(b.rating) || 0;
+    document.getElementById('dRating').innerHTML = rt > 0
+      ? `<span style="color: var(--gold); font-size: 22px; letter-spacing: 4px;">${'★'.repeat(rt)}</span><span style="color: var(--line); font-size: 22px; letter-spacing: 4px;">${'★'.repeat(5-rt)}</span>`
+      : '<span class="empty">— Not rated —</span>';
+
+    const quotes = document.getElementById('dQuotes');
+    if (b.quotes) { quotes.textContent = b.quotes; quotes.classList.remove('empty'); }
+    else { quotes.textContent = '— No quotes saved —'; quotes.classList.add('empty'); }
+
+    const notes = document.getElementById('dNotes');
+    if (b.notes) { notes.textContent = b.notes; notes.classList.remove('empty'); }
+    else { notes.textContent = '— No notes yet —'; notes.classList.add('empty'); }
+
+    const tags = document.getElementById('dTags');
+    if (b.tags) { tags.textContent = b.tags; tags.classList.remove('empty'); }
+    else { tags.textContent = '— No tags —'; tags.classList.add('empty'); }
+
+    document.getElementById('detailModal').classList.add('active');
+  }
+
+  function closeDetail() {
+    document.getElementById('detailModal').classList.remove('active');
+    viewingId = null;
+  }
+
+  // ===== EVENT LISTENERS =====
+  document.getElementById('addBtn').addEventListener('click', () => openEdit(null));
+  document.getElementById('closeEdit').addEventListener('click', closeEdit);
+  document.getElementById('cancelBtn').addEventListener('click', closeEdit);
+  document.getElementById('bookForm').addEventListener('submit', saveBook);
+  document.getElementById('deleteBtn').addEventListener('click', deleteBook);
+  document.getElementById('closeDetail').addEventListener('click', closeDetail);
+  document.getElementById('dCloseBtn').addEventListener('click', closeDetail);
+  document.getElementById('dEditBtn').addEventListener('click', () => {
+    const id = viewingId;
+    closeDetail();
+    openEdit(id);
+  });
+
+  document.getElementById('editModal').addEventListener('click', (e) => {
+    if (e.target.id === 'editModal') closeEdit();
+  });
+  document.getElementById('detailModal').addEventListener('click', (e) => {
+    if (e.target.id === 'detailModal') closeDetail();
+  });
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      renderGrid();
+    });
+  });
+
+  document.getElementById('searchBox').addEventListener('input', (e) => {
+    currentSearch = e.target.value.trim();
+    renderGrid();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeEdit();
+      closeDetail();
+    }
+  });
+
+  // ===== INIT =====
+  setTodayDate();
+  load();
+  renderStats();
+  renderGrid();
+</script>
+</body>
+</html>
